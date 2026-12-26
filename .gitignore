@@ -1,5 +1,6 @@
 # 1. Private Secrets (Crucial!)
 .env
+.streamlit/secrets.toml
 
 # 2. Virtual Environments (Too big to upload)
 venv/

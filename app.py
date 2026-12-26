@@ -39,7 +39,15 @@ st.write(
 
 # --- WHICH KEY TO USE, AND WHETHER THE VISITOR MUST DO SOMETHING FIRST ---
 state = st.session_state
-email = state.get("email")
+try:
+    google_sign_in = "auth" in st.secrets  # see "Google sign-in" in README.md
+except Exception:
+    google_sign_in = False
+
+if google_sign_in:
+    email = st.user.email if st.user.is_logged_in else None
+else:
+    email = state.get("email")
 api_key = state.get("user_api_key")  # a visitor's own key always comes first
 using_owner_key = False
 questions_left = None
@@ -67,7 +75,12 @@ elif not api_key:
     gate = "no_key"
 
 # --- SIGN IN, OWN KEY, OR ASK A QUESTION ---
-if gate == "sign_in":
+if gate == "sign_in" and google_sign_in:
+    st.info(f"Sign in to get {SIGNED_IN_QUESTIONS} more free questions.")
+    st.button("Sign in with Google", type="primary", on_click=st.login)
+    st.caption("Your email is used only to count your free questions today.")
+
+elif gate == "sign_in":
     st.info(f"Enter your email to get {SIGNED_IN_QUESTIONS} more free questions.")
     with st.form("sign_in"):
         entered = st.text_input("Email address")
@@ -120,3 +133,8 @@ else:
 # Stays visible when the sign-in or key form appears
 if state.get("last_answer"):
     st.write(state.last_answer)
+
+if google_sign_in and email:
+    with st.sidebar:
+        st.caption(f"Signed in as {email}")
+        st.button("Sign out", on_click=st.logout)
